@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sub-Agents Explained — 5 Frameworks Compared</title>
+    <style>
+        :root {
+            --text: #1a1a1a;
+            --muted: #6b6b6b;
+            --light: #f5f5f7;
+            --white: #ffffff;
+            --border: #e5e5e5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            color: var(--text);
+            background: var(--white);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem 3rem;
+            background: linear-gradient(135deg, #0f0f1a, #1a1a3e);
+            color: #fff;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #a0a0b8;
+            max-width: 550px;
+            margin: 0 auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        /* What is a sub-agent */
+        .intro {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .intro h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .intro p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        /* Diagram */
+        .diagram {
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            padding: 2rem;
+            background: var(--light);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .diagram-box {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .diagram-parent {
+            background: #2d2d2d;
+            color: #fff;
+            margin-bottom: 0.8rem;
+        }
+
+        .diagram-arrow {
+            color: var(--muted);
+            font-size: 1.2rem;
+            margin: 0.3rem 0;
+        }
+
+        .diagram-children {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .diagram-child {
+            background: #e8e0ff;
+            color: #5a3d8a;
+        }
+
+        .diagram-child-2 {
+            background: #d4f0e0;
+            color: #2d6a4f;
+        }
+
+        .diagram-child-3 {
+            background: #fde8d0;
+            color: #8a5a2d;
+        }
+
+        /* Framework cards */
+        .frameworks {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem 2rem 4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .framework {
+            background: var(--light);
+            border-radius: 16px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .framework::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .fw-claude::before { background: #d4a574; }
+        .fw-langgraph::before { background: #4a9eff; }
+        .fw-crewai::before { background: #e74c6f; }
+        .fw-autogen::before { background: #00b4d8; }
+        .fw-swarm::before { background: #2d2d2d; }
+
+        .fw-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .fw-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .fw-claude .fw-icon { background: #d4a574; }
+        .fw-langgraph .fw-icon { background: #4a9eff; }
+        .fw-crewai .fw-icon { background: #e74c6f; }
+        .fw-autogen .fw-icon { background: #00b4d8; }
+        .fw-swarm .fw-icon { background: #2d2d2d; }
+
+        .fw-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .fw-subtitle {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .fw-desc {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 1.2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .fw-how {
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .fw-how strong {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 0.3rem;
+        }
+
+        /* Code block */
+        .code-block {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            border-radius: 10px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.2rem;
+            overflow-x: auto;
+            font-size: 0.78rem;
+            line-height: 1.7;
+        }
+
+        .code-block .kw { color: #c792ea; }
+        .code-block .fn { color: #82aaff; }
+        .code-block .str { color: #c3e88d; }
+        .code-block .cm { color: #546e7a; }
+        .code-block .var { color: #f78c6c; }
+
+        /* Pros/Cons */
+        .fw-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .fw-pros h4, .fw-cons h4 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.4rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .fw-pros h4 { color: #34a853; }
+        .fw-cons h4 { color: #ea4335; }
+
+        .fw-pros ul, .fw-cons ul {
+            list-style: none;
+            font-size: 0.82rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .fw-pros li::before { content: '+ '; color: #34a853; font-weight: 700; }
+        .fw-cons li::before { content: '- '; color: #ea4335; font-weight: 700; }
+        .fw-pros li, .fw-cons li { margin-bottom: 0.25rem; }
+
+        .fw-best {
+            padding: 0.6rem 1rem;
+            background: var(--white);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .fw-best strong {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+
+        /* Comparison table */
+        .comparison {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        .comparison h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        th {
+            background: var(--light);
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        .tag {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .tag-yes { background: #d4f0e0; color: #2d6a4f; }
+        .tag-no { background: #fde8e8; color: #a83232; }
+        .tag-partial { background: #fde8d0; color: #8a5a2d; }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            max-width: 900px;
+            margin: 0 auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .fw-grid { grid-template-columns: 1fr; }
+            .diagram-children { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <h1>Sub-Agents<br>Explained</h1>
+        <p>Five frameworks for building multi-agent AI systems — how they work, code examples, and when to use each one.</p>
+    </section>
+
+    <section class="intro">
+        <h2>What is a Sub-Agent?</h2>
+        <p>A sub-agent is a specialized AI agent that handles a focused task on behalf of a parent agent. Instead of one agent doing everything, the parent delegates subtasks to sub-agents — each with their own instructions, tools, and context.</p>
+
+        <div class="diagram">
+            <div class="diagram-box diagram-parent">Parent Agent</div>
+            <div class="diagram-arrow">|</div>
+            <div class="diagram-arrow">delegates to</div>
+            <div class="diagram-arrow">|</div>
+            <div class="diagram-children">
+                <div class="diagram-box diagram-child">Researcher</div>
+                <div class="diagram-box diagram-child-2">Coder</div>
+                <div class="diagram-box diagram-child-3">Reviewer</div>
+            </div>
+        </div>
+
+        <p>Each framework below takes a different approach to orchestrating these agents. Some use graphs, some use roles, some use handoffs.</p>
+    </section>
+
+    <hr style="border: none; border-top: 1px solid var(--border); max-width: 900px; margin: 0 auto;">
+
+    <section class="frameworks">
+
+        <!-- Claude Agent SDK -->
+        <div class="framework fw-claude">
+            <div class="fw-header">
+                <div class="fw-icon">C</div>
+                <div>
+                    <div class="fw-title">Claude Agent SDK</div>
+                    <div class="fw-subtitle">Anthropic &middot; Python &amp; TypeScript</div>
+                </div>
+            </div>
+            <p class="fw-desc">Anthropic's official agent runtime for building agentic workflows with Claude. Sub-agents run in isolated context windows — only their final output returns to the parent.</p>
+            <div class="fw-how">
+                <strong>How sub-agents work</strong>
+                The parent spawns sub-agents as separate agent instances. Each gets a fresh conversation with its own context. Multiple sub-agents can run in parallel. Intermediate tool calls stay inside the sub-agent.
+            </div>
+            <div class="code-block">
+<span class="kw">from</span> claude_agent_sdk <span class="kw">import</span> query, ClaudeAgentOptions
+
+options = <span class="fn">ClaudeAgentOptions</span>(
+    system_prompt=<span class="str">"You are a senior developer."</span>,
+    agents=[
+        {
+            <span class="str">"name"</span>: <span class="str">"code_reviewer"</span>,
+            <span class="str">"system_prompt"</span>: <span class="str">"You review code for bugs."</span>,
+            <span class="str">"allowed_tools"</span>: [<span class="str">"Read"</span>],
+        },
+        {
+            <span class="str">"name"</span>: <span class="str">"test_runner"</span>,
+            <span class="str">"system_prompt"</span>: <span class="str">"You run and analyze tests."</span>,
+            <span class="str">"allowed_tools"</span>: [<span class="str">"Read"</span>, <span class="str">"Bash"</span>],
+        },
+    ],
+)
+
+<span class="kw">async for</span> msg <span class="kw">in</span> <span class="fn">query</span>(<span class="str">"Review the auth module"</span>, options):
+    <span class="fn">print</span>(msg)
+            </div>
+            <div class="fw-grid">
+                <div class="fw-pros">
+                    <h4>Pros</h4>
+                    <ul>
+                        <li>Isolated context keeps parent clean</li>
+                        <li>Built-in parallel sub-agents</li>
+                        <li>Native MCP tool support</li>
+                        <li>First-party Claude integration</li>
+                    </ul>
+                </div>
+                <div class="fw-cons">
+                    <h4>Cons</h4>
+                    <ul>
+                        <li>Claude models only</li>
+                        <li>SDK still early (v0.1.x)</li>
+                        <li>Smaller ecosystem</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fw-best"><strong>Best for:</strong> Teams using Claude who want deep, first-party agent capabilities for dev tooling</div>
+        </div>
+
+        <!-- LangGraph -->
+        <div class="framework fw-langgraph">
+            <div class="fw-header">
+                <div class="fw-icon">LG</div>
+                <div>
+                    <div class="fw-title">LangGraph</div>
+                    <div class="fw-subtitle">LangChain &middot; Model-agnostic</div>
+                </div>
+            </div>
+            <p class="fw-desc">A low-level orchestration framework that models agents as nodes in a stateful, checkpointed graph. Fully model-agnostic — works with any LLM provider.</p>
+            <div class="fw-how">
+                <strong>How sub-agents work</strong>
+                Each agent is a node in a directed graph. Edges (conditional or fixed) control flow between agents. Agents share state through the graph. Every step is checkpointed for debugging, retries, and human-in-the-loop.
+            </div>
+            <div class="code-block">
+<span class="kw">from</span> langgraph.graph <span class="kw">import</span> StateGraph, MessagesState, START, END
+
+<span class="kw">def</span> <span class="fn">researcher</span>(state):
+    response = model.<span class="fn">invoke</span>([
+        {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: <span class="str">"You research facts."</span>},
+        *state[<span class="str">"messages"</span>],
+    ])
+    <span class="kw">return</span> {<span class="str">"messages"</span>: [response]}
+
+<span class="kw">def</span> <span class="fn">writer</span>(state):
+    response = model.<span class="fn">invoke</span>([
+        {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: <span class="str">"You write summaries."</span>},
+        *state[<span class="str">"messages"</span>],
+    ])
+    <span class="kw">return</span> {<span class="str">"messages"</span>: [response]}
+
+graph = <span class="fn">StateGraph</span>(MessagesState)
+graph.<span class="fn">add_node</span>(<span class="str">"researcher"</span>, researcher)
+graph.<span class="fn">add_node</span>(<span class="str">"writer"</span>, writer)
+graph.<span class="fn">add_edge</span>(START, <span class="str">"researcher"</span>)
+graph.<span class="fn">add_edge</span>(<span class="str">"researcher"</span>, <span class="str">"writer"</span>)
+graph.<span class="fn">add_edge</span>(<span class="str">"writer"</span>, END)
+
+app = graph.<span class="fn">compile</span>()
+result = app.<span class="fn">invoke</span>({<span class="str">"messages"</span>: [...]})
+            </div>
+            <div class="fw-grid">
+                <div class="fw-pros">
+                    <h4>Pros</h4>
+                    <ul>
+                        <li>Works with any LLM provider</li>
+                        <li>State checkpointing &amp; time-travel debug</li>
+                        <li>Flexible branching &amp; loops</li>
+                        <li>Strong enterprise traction</li>
+                    </ul>
+                </div>
+                <div class="fw-cons">
+                    <h4>Cons</h4>
+                    <ul>
+                        <li>Steeper learning curve</li>
+                        <li>Graph abstraction can feel heavy</li>
+                        <li>Verbose for simple workflows</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fw-best"><strong>Best for:</strong> Complex multi-agent workflows needing conditional logic, human-in-the-loop, and model flexibility</div>
+        </div>
+
+        <!-- CrewAI -->
+        <div class="framework fw-crewai">
+            <div class="fw-header">
+                <div class="fw-icon">CA</div>
+                <div>
+                    <div class="fw-title">CrewAI</div>
+                    <div class="fw-subtitle">Independent &middot; 45k+ GitHub stars</div>
+                </div>
+            </div>
+            <p class="fw-desc">A high-level framework for role-based autonomous agents. Define agents with roles, goals, and backstories, group them into crews, and let them collaborate on tasks.</p>
+            <div class="fw-how">
+                <strong>How sub-agents work</strong>
+                Agents have roles and goals. They're assigned tasks and grouped into a Crew. Agents can delegate work to other crew members. CrewAI also offers Flows for event-driven orchestration.
+            </div>
+            <div class="code-block">
+<span class="kw">from</span> crewai <span class="kw">import</span> Agent, Task, Crew
+
+researcher = <span class="fn">Agent</span>(
+    role=<span class="str">"Senior Researcher"</span>,
+    goal=<span class="str">"Find the latest AI trends"</span>,
+    backstory=<span class="str">"You are an experienced AI researcher."</span>,
+)
+
+writer = <span class="fn">Agent</span>(
+    role=<span class="str">"Tech Writer"</span>,
+    goal=<span class="str">"Write a clear summary"</span>,
+    allow_delegation=<span class="var">False</span>,
+)
+
+crew = <span class="fn">Crew</span>(
+    agents=[researcher, writer],
+    tasks=[research_task, writing_task],
+)
+result = crew.<span class="fn">kickoff</span>()
+            </div>
+            <div class="fw-grid">
+                <div class="fw-pros">
+                    <h4>Pros</h4>
+                    <ul>
+                        <li>Easiest learning curve</li>
+                        <li>Role/goal abstraction is intuitive</li>
+                        <li>Built-in agent training</li>
+                        <li>Native MCP &amp; A2A support</li>
+                    </ul>
+                </div>
+                <div class="fw-cons">
+                    <h4>Cons</h4>
+                    <ul>
+                        <li>Less granular flow control</li>
+                        <li>Role metaphor can be limiting</li>
+                        <li>Debugging can be opaque</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fw-best"><strong>Best for:</strong> Rapid prototyping of team-like workflows — research + writing, planning + execution</div>
+        </div>
+
+        <!-- AutoGen -->
+        <div class="framework fw-autogen">
+            <div class="fw-header">
+                <div class="fw-icon">AG</div>
+                <div>
+                    <div class="fw-title">AutoGen</div>
+                    <div class="fw-subtitle">Microsoft &middot; Converging to Agent Framework</div>
+                </div>
+            </div>
+            <p class="fw-desc">Microsoft's multi-agent conversation framework. Agents communicate via async messages in chat patterns. Being merged into the unified Microsoft Agent Framework (GA targeting Q1 2026).</p>
+            <div class="fw-how">
+                <strong>How sub-agents work</strong>
+                Agents communicate through conversation patterns — two-agent chats or group chats with a manager that routes messages. Agents can execute code, call tools, and hand off to others. Supports Docker sandboxing.
+            </div>
+            <div class="code-block">
+<span class="kw">from</span> autogen_agentchat.agents <span class="kw">import</span> AssistantAgent
+<span class="kw">from</span> autogen_agentchat.teams <span class="kw">import</span> RoundRobinGroupChat
+
+coder = <span class="fn">AssistantAgent</span>(
+    name=<span class="str">"coder"</span>,
+    system_message=<span class="str">"You write Python code."</span>,
+    model_client=model,
+)
+
+reviewer = <span class="fn">AssistantAgent</span>(
+    name=<span class="str">"reviewer"</span>,
+    system_message=<span class="str">"You review code."</span>,
+    model_client=model,
+)
+
+team = <span class="fn">RoundRobinGroupChat</span>(
+    participants=[coder, reviewer],
+    max_turns=<span class="var">4</span>,
+)
+result = <span class="kw">await</span> team.<span class="fn">run</span>(task=<span class="str">"Write a prime checker"</span>)
+            </div>
+            <div class="fw-grid">
+                <div class="fw-pros">
+                    <h4>Pros</h4>
+                    <ul>
+                        <li>Mature conversation patterns</li>
+                        <li>Python &amp; .NET support</li>
+                        <li>Enterprise Microsoft backing</li>
+                        <li>Docker code sandboxing</li>
+                    </ul>
+                </div>
+                <div class="fw-cons">
+                    <h4>Cons</h4>
+                    <ul>
+                        <li>Migration uncertainty (AutoGen vs AF)</li>
+                        <li>Heavier setup</li>
+                        <li>Breaking API changes across versions</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fw-best"><strong>Best for:</strong> Enterprise teams in the Microsoft ecosystem needing structured multi-agent conversations</div>
+        </div>
+
+        <!-- OpenAI Swarm -->
+        <div class="framework fw-swarm">
+            <div class="fw-header">
+                <div class="fw-icon">S</div>
+                <div>
+                    <div class="fw-title">OpenAI Swarm</div>
+                    <div class="fw-subtitle">OpenAI &middot; Experimental / Educational</div>
+                </div>
+            </div>
+            <p class="fw-desc">A lightweight, experimental framework exploring multi-agent orchestration through just two primitives: Agents and Handoffs. Stateless and client-side. Not production-supported.</p>
+            <div class="fw-how">
+                <strong>How sub-agents work</strong>
+                Each agent has instructions and tool functions. An agent hands off to another by returning that agent from a function. No central orchestrator — agents self-select who handles the next step. Conversation history is shared.
+            </div>
+            <div class="code-block">
+<span class="kw">from</span> swarm <span class="kw">import</span> Swarm, Agent
+
+<span class="kw">def</span> <span class="fn">transfer_to_sales</span>():
+    <span class="str">"""Transfer to the sales agent."""</span>
+    <span class="kw">return</span> sales_agent
+
+triage = <span class="fn">Agent</span>(
+    name=<span class="str">"Triage"</span>,
+    instructions=<span class="str">"Route questions. Transfer pricing to Sales."</span>,
+    functions=[transfer_to_sales],
+)
+
+sales_agent = <span class="fn">Agent</span>(
+    name=<span class="str">"Sales"</span>,
+    instructions=<span class="str">"Handle pricing and sales."</span>,
+)
+
+client = <span class="fn">Swarm</span>()
+response = client.<span class="fn">run</span>(
+    agent=triage,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"How much is enterprise?"</span>}],
+)
+            </div>
+            <div class="fw-grid">
+                <div class="fw-pros">
+                    <h4>Pros</h4>
+                    <ul>
+                        <li>Extremely simple API</li>
+                        <li>Lowest latency</li>
+                        <li>Great for learning</li>
+                        <li>Easy to extend</li>
+                    </ul>
+                </div>
+                <div class="fw-cons">
+                    <h4>Cons</h4>
+                    <ul>
+                        <li>Not production-supported</li>
+                        <li>No state persistence or tracing</li>
+                        <li>OpenAI models only</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fw-best"><strong>Best for:</strong> Learning multi-agent concepts, prototyping handoff-based workflows like customer support routing</div>
+        </div>
+
+    </section>
+
+    <!-- Comparison table -->
+    <section class="comparison">
+        <h2>Side-by-Side Comparison</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Framework</th>
+                        <th>Models</th>
+                        <th>Learning Curve</th>
+                        <th>Production Ready</th>
+                        <th>Sub-Agent Style</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Claude Agent SDK</strong></td>
+                        <td>Claude only</td>
+                        <td>Medium</td>
+                        <td><span class="tag tag-yes">Yes</span></td>
+                        <td>Isolated spawned agents</td>
+                    </tr>
+                    <tr>
+                        <td><strong>LangGraph</strong></td>
+                        <td>Any LLM</td>
+                        <td>High</td>
+                        <td><span class="tag tag-yes">Yes</span></td>
+                        <td>Graph nodes + shared state</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CrewAI</strong></td>
+                        <td>Any LLM</td>
+                        <td>Low</td>
+                        <td><span class="tag tag-yes">Yes</span></td>
+                        <td>Role-based delegation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AutoGen</strong></td>
+                        <td>Any LLM</td>
+                        <td>Medium-High</td>
+                        <td><span class="tag tag-partial">Converging</span></td>
+                        <td>Conversation group chat</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OpenAI Swarm</strong></td>
+                        <td>OpenAI only</td>
+                        <td>Very Low</td>
+                        <td><span class="tag tag-no">No</span></td>
+                        <td>Function-based handoffs</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <p>Specs and APIs current as of March 2026. Check each framework's docs for the latest.</p>
+    </footer>
+
+</body>
+</html>
